@@ -58,7 +58,6 @@ export default function TopupWalletModal({ open, wallet, onClose, onSuccess }) {
     let alive = true;
     setLoadingIntent(true);
     setFormError('');
-    setQrFailed(false);
     setAmountInput(String(minWalletAmount));
 
     walletService
@@ -109,7 +108,6 @@ export default function TopupWalletModal({ open, wallet, onClose, onSuccess }) {
     try {
       const res = await walletService.createTopupIntent({ walletAmount: parsedAmount });
       setIntent(res.intent);
-      setQrFailed(false);
     } catch (err) {
       if (err?.status === 409) {
         const existing = await walletService.getActiveTopupIntent().catch(() => null);
