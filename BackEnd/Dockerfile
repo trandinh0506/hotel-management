@@ -11,7 +11,8 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api && \
     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/bootstrap ./cmd/bootstrap && \
-    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/seed-demo ./cmd/seed-demo
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/seed-demo ./cmd/seed-demo && \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/reconcile-archived-rooms ./cmd/reconcile-archived-rooms
 
 FROM migrate/migrate:v4.17.0 AS migrator
 
@@ -26,6 +27,7 @@ WORKDIR /app
 COPY --from=builder /out/api /usr/local/bin/api
 COPY --from=builder /out/bootstrap /usr/local/bin/bootstrap
 COPY --from=builder /out/seed-demo /usr/local/bin/seed-demo
+COPY --from=builder /out/reconcile-archived-rooms /usr/local/bin/reconcile-archived-rooms
 COPY --from=migrator /usr/local/bin/migrate /usr/local/bin/migrate
 COPY --chown=appuser:appgroup db/migration /app/db/migration
 

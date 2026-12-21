@@ -38,7 +38,7 @@ jobs:
         working-directory: BackEnd
         run: |
           go test -short ./...
-          go build ./cmd/api ./cmd/bootstrap ./cmd/seed-demo
+          go build ./cmd/api ./cmd/bootstrap ./cmd/seed-demo ./cmd/reconcile-archived-rooms
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

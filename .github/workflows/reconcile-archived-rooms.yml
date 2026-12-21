@@ -1,0 +1,56 @@
+name: Reconcile Archived Rooms
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry-run only (preview impacted bookings without cancelling/refunding)"
+        type: boolean
+        required: true
+        default: true
+      reason:
+        description: "Cancellation reason included in apology emails"
+        type: string
+        required: false
+        default: "Phòng đã ngừng khai thác và được lưu trữ trên hệ thống"
+
+concurrency:
+  group: reconcile-archived-rooms
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    name: Run reconcile-archived-rooms on VPS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Execute reconcile-archived-rooms via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          envs: DRY_RUN,RECONCILE_REASON
+          script: |
+            set -euo pipefail
+            cd /opt/hotel-management
+
+            if [ ! -f .env ]; then
+              echo "ERROR: /opt/hotel-management/.env not found."
+              exit 1
+            fi
+
+            if [ "${DRY_RUN}" = "true" ]; then
+              echo "==> Running reconcile-archived-rooms in DRY-RUN mode..."
+              docker compose -f docker-compose.prod.yml run --rm \
+                --entrypoint reconcile-archived-rooms api
+            else
+              echo "==> Running reconcile-archived-rooms in APPLY mode..."
+              docker compose -f docker-compose.prod.yml run --rm \
+                --entrypoint reconcile-archived-rooms api \
+                --apply \
+                --reason "${RECONCILE_REASON}"
+            fi
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          RECONCILE_REASON: ${{ inputs.reason }}

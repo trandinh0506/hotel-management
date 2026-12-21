@@ -1,4 +1,4 @@
-.PHONY: up down migrate-up migrate-down sqlc test run build bootstrap seed-demo db-analyze
+.PHONY: up down migrate-up migrate-down sqlc test run build bootstrap seed-demo reconcile-archived-rooms db-analyze
 
 DATABASE_URL ?= postgres://hotel:hotel_dev_pass@localhost:5432/hotel_management?sslmode=disable
 
@@ -29,7 +29,7 @@ test:
 	go test -race ./...
 
 build:
-	go build ./cmd/api ./cmd/bootstrap ./cmd/seed-demo
+	go build ./cmd/api ./cmd/bootstrap ./cmd/seed-demo ./cmd/reconcile-archived-rooms
 
 bootstrap:
 	DATABASE_URL="$(DATABASE_URL)" \
@@ -40,6 +40,9 @@ bootstrap:
 
 seed-demo:
 	APP_ENV="$${APP_ENV:-development}" DATABASE_URL="$(DATABASE_URL)" go run ./cmd/seed-demo
+
+reconcile-archived-rooms:
+	DATABASE_URL="$(DATABASE_URL)" go run ./cmd/reconcile-archived-rooms $(ARGS)
 
 run:
 	go run ./cmd/api
